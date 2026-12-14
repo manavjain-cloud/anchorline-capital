@@ -27,6 +27,10 @@ jobs:
     steps:
       - name: Call the tick endpoint
         run: |
+          if [ -z "$APP_URL" ] || [ -z "$CRON_SHARED_SECRET" ]; then
+            echo "::warning::APP_URL or CRON_SHARED_SECRET secret is not set; nothing was run."
+            exit 0
+          fi
           count=1
           if [ "$SCHEDULE" = "5,35 12-20 14-18 12 *" ]; then count=5; fi
           failed=0
