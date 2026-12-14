@@ -1,0 +1,9 @@
+*.pdf
+*.zip
+*.jpg
+Anchorline_Capital_Claude_Code_Master_Prompt.md
+.env*
+!.env.example
+.data
+.claude
+families.csv

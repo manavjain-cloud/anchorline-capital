@@ -1,0 +1,40 @@
+name: pilot-tick
+
+# GitHub may delay or drop scheduled runs. Starts overlap on purpose, every tick is
+# idempotent, and the app records any gap during market hours. Times are UTC and fit
+# US Eastern Standard Time (December): the session is 14:30 to 21:00 UTC.
+on:
+  schedule:
+    - cron: "5,35 12-20 14-18 12 *" # report, news, trading and exits; each run ticks for 20 minutes
+    - cron: "*/20 21-23 14-18 12 *" # after the close: evening filings and the final report
+    - cron: "*/30 10-11 14-18 12 *" # early pre-market filings
+  workflow_dispatch: {}
+
+concurrency:
+  group: pilot-tick
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 28
+    env:
+      APP_URL: ${{ secrets.APP_URL }}
+      CRON_SHARED_SECRET: ${{ secrets.CRON_SHARED_SECRET }}
+      SCHEDULE: ${{ github.event.schedule }}
+    steps:
+      - name: Call the tick endpoint
+        run: |
+          count=1
+          if [ "$SCHEDULE" = "5,35 12-20 14-18 12 *" ]; then count=5; fi
+          failed=0
+          for i in $(seq 1 "$count"); do
+            code=$(curl -sS -o body.json -w '%{http_code}' -m 310 -X POST \
+              -H "Authorization: Bearer $CRON_SHARED_SECRET" "${APP_URL%/}/api/tick" || echo 000)
+            echo "tick $i: HTTP $code"
+            if [ "$code" != "200" ]; then failed=1; fi
+            if [ "$i" -lt "$count" ]; then sleep 300; fi
+          done
+          exit $failed

@@ -1,0 +1,16 @@
+node_modules/
+.next/
+.data/
+.env
+.env.*
+!.env.example
+*.log
+*.tsbuildinfo
+next-env.d.ts
+.vercel/
+families.csv
+# development reference materials: never committed or served
+*.pdf
+*.zip
+anchorline_capital_components_map.jpg
+Anchorline_Capital_Claude_Code_Master_Prompt.md
