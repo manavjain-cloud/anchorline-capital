@@ -4,8 +4,8 @@ As of 15 December 2026. **No check is fully PASSED**: every one still needs veri
 
 | Check | Components | Automated tests | Manual verification | Evidence | Status |
 |---|---|---|---|---|---|
-| 01 Problem real | tick, workflow | "unattended end-to-end flow"; "daily report" | Let the workflow run a session untouched | `job_runs`, Health page | Automated (mocked). BLOCKED: deployment and credentials |
-| 02 Repeated | calendar, leases | "pilot window", "market calendar", "does not duplicate work", "refuses to overlap", "missed-run gap" | Compare runs with the Actions log for 15 to 18 Dec | `job_runs`, `missed_runs` audit events | Automated (mocked). BLOCKED: scheduler not yet live. 14 Dec was missed |
+| 01 Problem real | tick, workflow | "unattended end-to-end flow"; "daily report" | Let the workflow run a session untouched | `job_runs`, Health page | Deployed; a manually started GitHub Actions run reached production and finished ok on 15 Dec. No scheduled run observed yet |
+| 02 Repeated | calendar, leases | "pilot window", "market calendar", "does not duplicate work", "refuses to overlap", "missed-run gap" | Compare runs with the Actions log for 15 to 18 Dec | `job_runs`, `missed_runs` audit events | Automated (mocked). Scheduler connected on 15 Dec, scheduled runs not yet observed. 14 Dec was missed |
 | 03 Input available | sources, ingest | "inputs keep their provenance", "model cannot invent" | Open the news links; `npm run preflight` | `news_items` | Automated (mocked). Fed, SEC and BEA feed URLs answered HTTP 200; EDGAR 8-K feed, ticker mapping (78 of 100) and a results press release read live on 15 Dec |
 | 04 Output valuable | orders, reports | "end-to-end flow", "no trade is manufactured", "mandatory exits" | Match order ids in the Alpaca dashboard | `orders`, `fills`, Trades page | Automated (mocked). BLOCKED: Alpaca keys |
 | 05 Impact measurable | metrics, scoring | "source score", "then scores the source" | Compare equity with Alpaca | `portfolio_snapshots` | Automated (mocked). BLOCKED: Alpaca keys |
