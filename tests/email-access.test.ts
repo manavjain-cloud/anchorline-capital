@@ -92,6 +92,7 @@ describe("check 01: daily report", () => {
     expect(h.mail.sent).toHaveLength(1);
     expect(h.mail.sent[0].to).toBe(BOSS);
     expect(h.mail.sent[0].text).toContain("No trades");
+    expect(h.mail.sent[0].text).toMatch(/Run ID: [0-9a-f-]{36}/);
   });
   it("includes fills, reasons and source links, and retries a failed send", async () => {
     const h = await harness();

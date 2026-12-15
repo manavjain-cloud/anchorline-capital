@@ -1,6 +1,6 @@
 # Nine-check evidence matrix
 
-As of 15 December 2026. **No check is fully PASSED**: every one still needs verification against the real services. "Automated (mocked)" means tests pass against mock providers (`npm test`: 56 tests). `npm run preflight` passed on 15 December against the real database, Alpaca paper account, Gemini, public sources and mailbox, with trading off. Gemini was also called for real with synthetic news and a synthetic email on 15 December: both replies passed validation (`gemini-3.5-flash-lite`; the larger models returned 503, busy).
+As of 15 December 2026. **No check is fully PASSED**: every one still needs verification against the real services. "Automated (mocked)" means tests pass against mock providers (`npm test`: 61 tests). `npm run preflight` passed on 15 December against the real database, Alpaca paper account, Gemini, public sources and mailbox, with trading still off (the pilot was armed later that day). Gemini was also called for real with synthetic news and a synthetic email on 15 December: both replies passed validation (`gemini-3.5-flash-lite`; the larger models returned 503, busy).
 
 | Check | Components | Automated tests | Manual verification | Evidence | Status |
 |---|---|---|---|---|---|

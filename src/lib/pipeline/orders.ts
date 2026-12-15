@@ -11,6 +11,9 @@ import { checkLedger, marketState, syncAccount } from "./market";
 
 export const TERMINAL = ["filled", "canceled", "expired", "rejected", "done_for_day", "replaced"];
 const STALE_BUY_MINUTES = 10;
+const MAX_ENTRIES_PER_RUN = 5;
+// More than are bought per run, so ideas waiting for a better quote cannot block the ones ranked below them.
+const SIGNALS_PER_RUN = 30;
 
 interface Intent {
   clientOrderId: string;
@@ -154,11 +157,18 @@ export async function reconcile(ctx: Ctx): Promise<{ checked: number; errors: st
 }
 
 async function placeEntry(ctx: Ctx, signal: Row): Promise<"executed" | "rejected" | "retry"> {
+  // An order sent moments ago may have filled since; record that before comparing broker and ledger.
+  await reconcile(ctx);
   const now = ctx.now();
   const m = await marketState(ctx);
   const { version, settings } = await activeConfig(ctx.db);
   const { account, positions } = await syncAccount(ctx);
   const mismatch = await checkLedger(ctx, positions);
+  if (mismatch) {
+    // Nothing is bought while they differ, but the idea is kept: a fill in flight clears on a later pass.
+    await ctx.db.query("update trade_signals set decision_reason=$2 where id=$1", [signal.id, `waiting: broker and ledger differ (${mismatch})`]);
+    return "retry";
+  }
   const ticker = signal.ticker as string;
   const [asset, quote] = await Promise.all([ctx.broker!.asset(ticker), ctx.broker!.quote(ticker)]);
   const pending = await ctx.db.query("select ticker, (qty - filled_qty) * coalesce(limit_price, 0) as cost from orders where side='buy' and status <> all($1)", [TERMINAL]);
@@ -185,7 +195,7 @@ async function placeEntry(ctx: Ctx, signal: Row): Promise<"executed" | "rejected
     evidence: { newsId: signal.news_id, url: signal.url, status: signal.news_status, publishedAt: signal.published_at },
     confidence: weightedConfidence(Number(signal.confidence), Number(signal.score)),
     quote,
-    account: mismatch ? undefined : account,
+    account,
     positions,
     openBuyCost: pending.map((p) => ({ ticker: p.ticker, cost: Number(p.cost) })),
     hasActiveLifecycle: !!active,
@@ -247,7 +257,8 @@ export async function executeSignals(ctx: Ctx): Promise<{ executed: number; reje
   const signals = await ctx.db.query(
     `select ts.*, n.url, n.published_at, n.status as news_status, s.score from trade_signals ts
      join news_items n on n.id = ts.news_id join sources s on s.id = n.source_id
-     where ts.status='pending' order by (ts.action='SELL_EXISTING') desc, ts.confidence * (0.5 + s.score) desc limit 5`,
+     where ts.status='pending' order by (ts.action='SELL_EXISTING') desc, ts.confidence * (0.5 + s.score) desc limit $1`,
+    [SIGNALS_PER_RUN],
   );
   for (const signal of signals) {
     if (signal.action === "SELL_EXISTING") {
@@ -261,6 +272,7 @@ export async function executeSignals(ctx: Ctx): Promise<{ executed: number; reje
       out[rows.length ? "executed" : "rejected"]++;
       continue;
     }
+    if (out.executed >= MAX_ENTRIES_PER_RUN) continue;
     const result = await placeEntry(ctx, signal);
     if (result !== "retry") out[result]++;
   }

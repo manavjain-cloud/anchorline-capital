@@ -81,8 +81,9 @@ export async function buildReport(ctx: Ctx, date: string, since: Date, final: bo
     `Active rules (version ${version}): max ${settings.maxPositionPct}% per stock, size ${settings.targetPositionPct}%, hold at most ${settings.maxHoldingSessions} sessions, minimum confidence ${settings.minConfidence}.${settings.restrictions.length ? ` Restrictions: ${settings.restrictions.join("; ")}.` : ""}${settings.pauseNewEntries ? " New entries are paused." : ""}`,
   ]);
 
+  const [run] = await db.query("select id from job_runs order by started_at desc limit 1");
   const degraded = sections.some((s) => s.title === "Problems");
-  const header = `${final ? "Final" : "Daily"} report for ${date}. ${degraded ? "The system ran with problems, listed below." : "The system ran normally."} Paper trading only; not investment advice.`;
+  const header = `${final ? "Final" : "Daily"} report for ${date}. ${degraded ? "The system ran with problems, listed below." : "The system ran normally."} Run ID: ${run?.id ?? "none recorded"}. Paper trading only; not investment advice.`;
   const text = [header, ...sections.map((s) => `\n## ${s.title}\n${s.lines.map((l) => `- ${l}`).join("\n")}`)].join("\n");
   const link = (s: string) => escapeHtml(s).replace(/https:\/\/[^\s<]+/g, (u) => `<a href="${u}">${u}</a>`).replace(/\n/g, "<br>");
   const html = `<div style="font-family:Arial,sans-serif;max-width:680px;color:#0f2a44"><p>${escapeHtml(header)}</p>${sections

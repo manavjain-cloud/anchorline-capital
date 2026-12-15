@@ -245,3 +245,57 @@ describe("check 04/05: mandatory exits and source learning", () => {
     expect(h.broker.held.size).toBe(0);
   });
 });
+
+describe("several ideas in one run", () => {
+  const two = async (h: Harness) => {
+    h.news.add(1, new Date(h.now().getTime() - 30 * 60_000));
+    h.news.add(2, new Date(h.now().getTime() - 30 * 60_000));
+    return tick(h);
+  };
+
+  it("buys both when the first fill arrives after the order is accepted", async () => {
+    const h = await harness();
+    const submit = h.broker.submit.bind(h.broker);
+    h.broker.submit = async (o) => ({ ...(await submit(o)), status: "accepted", filledQty: 0, filledAvgPrice: null });
+    await two(h);
+    expect((await all(h, "trade_signals")).map((s) => s.status)).toEqual(["executed", "executed"]);
+    expect(h.broker.orders.size).toBe(2);
+  });
+
+  it("keeps an idea, and buys nothing, while broker and ledger differ", async () => {
+    const h = await harness();
+    h.broker.held.set("DEMOC", { qty: 1, cost: 20 });
+    await open(h);
+    expect(h.broker.orders.size).toBe(0);
+    expect((await all(h, "trade_signals"))[0].status).toBe("pending");
+    h.broker.held.clear();
+    h.at("2026-12-15", "10:05");
+    await tick(h);
+    expect(h.broker.orders.size).toBe(1);
+  });
+
+  it("is not blocked by five higher-ranked ideas waiting for a better quote", async () => {
+    const h = await harness();
+    const wide = ["WA", "WB", "WC", "WD", "WE"];
+    wide.forEach((t, i) => {
+      h.broker.prices.set(t, 50);
+      h.news.companies.set(String(10 + i).padStart(10, "0"), { ticker: t, issuer: t });
+      h.news.add(10 + i, new Date(h.now().getTime() - 30 * 60_000));
+    });
+    h.analyst.reply = (_s, u) => {
+      const ticker = u.match(/"ticker":\s*"([A-Z]+)"/)![1];
+      return analysisReply(ticker, { confidence_score: wide.includes(ticker) ? 0.9 : 0.7 });
+    };
+    const quote = h.broker.quote.bind(h.broker);
+    h.broker.quote = async (t) => (wide.includes(t) ? { ticker: t, bid: 45, ask: 50, at: h.now() } : quote(t));
+    await tick(h);
+    h.at("2026-12-15", "10:05");
+    await tick(h);
+    h.news.add(1, new Date(h.now().getTime() - 60_000));
+    for (const time of ["10:20", "10:25"]) {
+      h.at("2026-12-15", time);
+      await tick(h);
+    }
+    expect([...h.broker.orders.values()].map((o) => o.request.ticker)).toEqual(["DEMOA"]);
+  });
+});
