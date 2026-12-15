@@ -1,12 +1,12 @@
 import { getState } from "@/lib/domain/audit";
 import { counts, portfolio, TRADE_TARGET } from "@/lib/pipeline/metrics";
-import { money, percent, requireRole, when } from "@/lib/web";
+import { money, percent, viewer, when } from "@/lib/web";
 import { Card, Shell, Stats, Table, Trend } from "../ui";
 
 export const dynamic = "force-dynamic";
 
 export default async function Owner() {
-  const { user, db } = await requireRole("owner", "karthik");
+  const { user, db } = await viewer("owner", "karthik");
   const [p, c, history, days, breaches, mismatch, problems] = await Promise.all([
     portfolio(db),
     counts(db),

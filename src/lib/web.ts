@@ -18,6 +18,16 @@ export async function requireRole(...roles: User["role"][]) {
   return { user, db: await getDb() };
 }
 
+/**
+ * Read-only pages are open to anyone with the address. A signed-in user still sees only the pages of
+ * their role. Anything that changes the system, or shows email addresses, uses requireRole instead.
+ */
+export async function viewer(...roles: User["role"][]) {
+  const user = await currentUser();
+  if (user && !roles.includes(user.role)) redirect(HOME[user.role]);
+  return { user, db: await getDb() };
+}
+
 export const money = (n: number | null | undefined) =>
   n === null || n === undefined ? "Unknown" : `${n < 0 ? "-" : ""}$${Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 

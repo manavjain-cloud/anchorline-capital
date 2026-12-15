@@ -1,11 +1,11 @@
 import { COSTS, usageByDay } from "@/lib/pipeline/metrics";
-import { requireRole, when } from "@/lib/web";
+import { viewer, when } from "@/lib/web";
 import { Badge, Card, Shell, Table } from "../ui";
 
 export const dynamic = "force-dynamic";
 
 export default async function System() {
-  const { user, db } = await requireRole("karthik");
+  const { user, db } = await viewer("karthik");
   const [usage, runs, days, reports] = await Promise.all([
     usageByDay(db),
     db.query("select * from job_runs order by started_at desc limit 25"),
@@ -30,7 +30,7 @@ export default async function System() {
         <Table head={["Started", "Status", "Run id", "Problems"]} empty="No runs." rows={runs.map((r) => [when(r.started_at), <Badge key="s" tone={r.status === "ok" ? "good" : "warn"}>{r.status}</Badge>, r.id.slice(0, 8), r.error ?? ""])} />
       </Card>
       <Card title="Email reports">
-        <Table head={["Session", "To", "Subject", "Status", "Sent", "Message id"]} empty="No reports yet." rows={reports.map((r) => [r.session_date, r.recipient, r.subject, r.status, when(r.sent_at), r.provider_message_id ?? r.error ?? ""])} />
+        <Table head={["Session", "Subject", "Status", "Sent"]} empty="No reports yet." rows={reports.map((r) => [r.session_date, r.subject, r.status, when(r.sent_at)])} />
       </Card>
     </Shell>
   );

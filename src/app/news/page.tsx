@@ -1,12 +1,12 @@
 import { SCORE_VERSION, shouldFollow } from "@/lib/domain/scoring";
-import { requireRole, when } from "@/lib/web";
+import { viewer, when } from "@/lib/web";
 import { Badge, Card, Shell, Source, Table } from "../ui";
 
 export const dynamic = "force-dynamic";
 const PAGE = 50;
 
 export default async function News({ searchParams }: { searchParams: Promise<{ q?: string; status?: string; page?: string }> }) {
-  const { user, db } = await requireRole("karthik");
+  const { user, db } = await viewer("karthik");
   const { q = "", status = "", page: pageParam } = await searchParams;
   const page = Math.max(1, Number(pageParam) || 1);
   const [items, sources, history] = await Promise.all([

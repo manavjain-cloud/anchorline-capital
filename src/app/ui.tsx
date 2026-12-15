@@ -8,22 +8,30 @@ const NAV: Record<User["role"], [string, string][]> = {
   family: [["/family", "Your family's share"]],
 };
 
-export function Shell({ user, title, children }: { user: User; title: string; children: React.ReactNode }) {
+const PUBLIC_NAV: [string, string][] = [["/dashboard", "Operations"], ["/trades", "Trades"], ["/news", "News and sources"], ["/system", "Health and cost"], ["/owner", "Owner view"]];
+
+export function Shell({ user, title, children }: { user: User | null; title: string; children: React.ReactNode }) {
   return (
     <>
       <header className="bg-navy text-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
           <span className="font-bold tracking-wide">ANCHORLINE CAPITAL</span>
           <nav aria-label="Main" className="flex flex-1 flex-wrap gap-4 text-sm">
-            {NAV[user.role].map(([href, label]) => (
+            {(user ? NAV[user.role] : PUBLIC_NAV).map(([href, label]) => (
               <Link key={href} href={href} className="text-white/85 hover:text-white hover:underline">
                 {label}
               </Link>
             ))}
           </nav>
-          <form action={signOut}>
-            <button className="rounded border border-white/40 px-3 py-1 text-sm">Sign out</button>
-          </form>
+          {user ? (
+            <form action={signOut}>
+              <button className="rounded border border-white/40 px-3 py-1 text-sm">Sign out</button>
+            </form>
+          ) : (
+            <Link href="/" className="text-sm text-white/85 hover:underline">
+              Back to overview
+            </Link>
+          )}
         </div>
       </header>
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-6">

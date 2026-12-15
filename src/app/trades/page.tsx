@@ -1,11 +1,11 @@
-import { money, requireRole, when } from "@/lib/web";
+import { money, viewer, when } from "@/lib/web";
 import { Badge, Card, Shell, Source, Table } from "../ui";
 
 export const dynamic = "force-dynamic";
 const PAGE = 20;
 
 export default async function Trades({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
-  const { user, db } = await requireRole("karthik");
+  const { user, db } = await viewer("karthik");
   const page = Math.max(1, Number((await searchParams).page) || 1);
   const lifecycles = await db.query(
     `select l.*, n.url, n.title, n.published_at, ts.rationale, ts.confidence, a.model, a.prompt_version

@@ -1,6 +1,6 @@
 # Anchorline Capital: news-driven paper-trading pilot
 
-Unattended US-equity paper trading from public filings, with deterministic committee limits, emailed rule changes, a daily report and role-based dashboards. Paper account only. Not investment advice.
+Unattended US-equity paper trading from public filings, with deterministic committee limits, emailed rule changes, a daily report and dashboards. The portfolio, trades, news, health and owner pages are public and read-only; controls, audit trail and family views need a sign-in (`/login`, not linked from the site). Paper account only. Not investment advice.
 
 **Status:** built and tested against mock services. A Neon project (`anchorline-capital`, AWS us-east-1) holds the schema, and the app has connected to it. Gemini has answered the app's prompts with made-up news; the Alpaca paper account has passed a read-only check (no order sent yet); the mailbox sign-in works. Deployed to https://anchorline-capital-mj-3d6b.vercel.app with trading off. See `docs/nine-check-evidence.md`.
 

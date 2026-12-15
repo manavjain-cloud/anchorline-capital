@@ -1,13 +1,13 @@
 import { getState } from "@/lib/domain/audit";
 import { activeConfig } from "@/lib/domain/config";
 import { counts, portfolio, TRADE_TARGET, usageByDay } from "@/lib/pipeline/metrics";
-import { money, percent, requireRole, when } from "@/lib/web";
+import { money, percent, viewer, when } from "@/lib/web";
 import { Badge, Card, Shell, Source, Stats, Table } from "../ui";
 
 export const dynamic = "force-dynamic";
 
 export default async function Dashboard() {
-  const { user, db } = await requireRole("karthik");
+  const { user, db } = await viewer("karthik");
   const [p, c, usage, config] = await Promise.all([portfolio(db), counts(db), usageByDay(db), activeConfig(db)]);
   const [open, orders, rejected, lastRun] = await Promise.all([
     db.query("select l.*, n.url, n.title from position_lifecycles l join news_items n on n.id=l.news_id where l.status in ('pending_open','open','closing') order by l.created_at"),

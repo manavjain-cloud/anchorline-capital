@@ -27,7 +27,7 @@ export async function signOut() {
   const token = jar.get(COOKIE)?.value;
   if (token) await logout(await getDb(), token);
   jar.delete(COOKIE);
-  redirect("/login");
+  redirect("/");
 }
 
 export async function setKillSwitch(form: FormData) {
