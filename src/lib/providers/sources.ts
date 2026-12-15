@@ -97,7 +97,8 @@ export function pickDocument(indexHtml: string): string | undefined {
     }))
     .filter((d) => d.href);
   const exhibit = docs.find((d) => d.type.some((t) => /^EX-99/i.test(t)));
-  const primary = docs.find((d) => d.type.includes("8-K"));
+  // Amendments are listed as 8-K/A.
+  const primary = docs.find((d) => d.type.includes("8-K") || d.type.includes("8-K/A"));
   return (exhibit ?? primary)?.href?.replace("/ix?doc=", "");
 }
 

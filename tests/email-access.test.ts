@@ -1,3 +1,4 @@
+import { pickDocument } from "@/lib/providers/sources";
 import { describe, expect, it } from "vitest";
 import { createUser, login, secretMatches, userForToken } from "@/lib/auth/core";
 import { activeConfig } from "@/lib/domain/config";
@@ -151,5 +152,12 @@ describe("mailbox filter", () => {
     for (const address of ["squad_2@pg27.mesaschool.co", "squad_10@pg27.mesaschool.co", "squad_1@pg27.mesaschool.co.example.com"])
       expect(isFrom([{ address }], owner)).toBe(false);
     expect(isFrom([{ address: owner }, { address: "x@y.z" }], owner)).toBe(false);
+  });
+});
+
+describe("filing index", () => {
+  it("finds the primary document of an amended filing", () => {
+    const html = '<table><tr><td>1</td><td>8-K/A</td><td><a href="/ix?doc=/Archives/x/a.htm">a.htm</a></td><td>8-K/A</td></tr></table>';
+    expect(pickDocument(html)).toBe("/Archives/x/a.htm");
   });
 });
