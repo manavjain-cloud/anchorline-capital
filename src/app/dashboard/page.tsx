@@ -34,7 +34,7 @@ export default async function Dashboard() {
         <Badge>Rules version {config.version}</Badge>
       </div>
       {[mismatch && `Broker and ledger disagree, new entries blocked: ${mismatch}`, warning, lastRun[0]?.error].filter(Boolean).map((m) => (
-        <p key={m as string} role="alert" className="rounded border border-danger/30 bg-red-50 p-3 text-sm text-danger">{m}</p>
+        <p key={m as string} role="alert" className="rounded border border-danger/30 bg-danger-soft p-3 text-sm text-danger">{m}</p>
       ))}
       <Stats
         items={[

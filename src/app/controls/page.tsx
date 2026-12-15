@@ -38,7 +38,7 @@ export default async function Controls({ searchParams }: { searchParams: Promise
 
   return (
     <Shell user={user} title="Configuration and controls">
-      {error && <p role="alert" className="rounded bg-red-50 p-3 text-sm text-danger">Rejected: a value is outside the permitted range.</p>}
+      {error && <p role="alert" className="rounded bg-danger-soft p-3 text-sm text-danger">Rejected: a value is outside the permitted range.</p>}
       {saved && <p role="status" className="rounded bg-teal-soft p-3 text-sm text-teal">Saved as a new version.</p>}
       <div className="grid gap-4 md:grid-cols-2">
         <Card title="Stop new orders">

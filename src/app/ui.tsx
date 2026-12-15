@@ -44,7 +44,7 @@ export function Shell({ user, title, children }: { user: User | null; title: str
 
 export function Card({ title, children }: { title?: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-lg border border-line bg-white p-4">
+    <section className="rounded-lg border border-line bg-card p-4">
       {title && <h2 className="mb-3 font-semibold">{title}</h2>}
       {children}
     </section>
@@ -55,7 +55,7 @@ export function Stats({ items }: { items: [label: string, value: string, note?: 
   return (
     <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
       {items.map(([label, value, note]) => (
-        <div key={label} className="rounded-lg border border-line bg-white p-4">
+        <div key={label} className="rounded-lg border border-line bg-card p-4">
           <dt className="text-xs text-muted">{label}</dt>
           <dd className="mt-1 text-xl font-bold tabular-nums">{value}</dd>
           {note && <p className="mt-1 text-xs text-muted">{note}</p>}
@@ -84,7 +84,7 @@ export function Table({ head, rows, empty }: { head: string[]; rows: React.React
 }
 
 export function Badge({ tone = "neutral", children }: { tone?: "good" | "bad" | "warn" | "neutral"; children: React.ReactNode }) {
-  const tones = { good: "bg-teal-soft text-teal", bad: "bg-red-100 text-danger", warn: "bg-warn-soft text-warn", neutral: "bg-surface text-muted" };
+  const tones = { good: "bg-teal-soft text-teal", bad: "bg-danger-soft text-danger", warn: "bg-warn-soft text-warn", neutral: "bg-surface text-muted" };
   return <span className={`inline-block rounded px-2 py-0.5 text-xs font-semibold ${tones[tone]}`}>{children}</span>;
 }
 

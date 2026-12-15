@@ -11,7 +11,7 @@ export default function Login() {
       <Link href="/" className="text-sm text-teal underline">Back to overview</Link>
       <h1 className="mt-3 text-2xl font-bold">Sign in</h1>
       <p className="mt-1 text-sm text-muted">Accounts are issued by the administrator. There is no self-registration.</p>
-      <form action={action} className="mt-5 space-y-3 rounded-lg border border-line bg-white p-5">
+      <form action={action} className="mt-5 space-y-3 rounded-lg border border-line bg-card p-5">
         <label className="block text-sm font-medium">
           Email
           <input name="email" type="email" required autoComplete="username" className="mt-1 w-full" />

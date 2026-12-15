@@ -7,11 +7,11 @@ const MODULES = [
   { title: "News and filings", text: "SEC EDGAR 8-Ks and official releases", out: [14, 14], flow: [13, 30] },
   { title: "Normalisation", text: "Provenance, ticker mapping, duplicates removed", out: [50, 7], flow: [38, 30] },
   { title: "Gemini analysis", text: "Proposes an action with cited evidence", out: [86, 14], flow: [62, 30] },
-  { title: "Risk gate", text: "Code alone decides: 10% cap, cash, evidence", out: [91, 50], flow: [87, 30] },
+  { title: "Risk gate", text: "Code alone decides: 10% cap, cash, evidence", out: [89, 50], flow: [87, 30] },
   { title: "Alpaca paper execution", text: "Simulated orders, reconciled fills", out: [86, 86], flow: [87, 70] },
   { title: "Neon audit and learning", text: "Every decision kept, sources re-scored", out: [50, 93], flow: [62, 70] },
   { title: "Email reporting", text: "Daily report, authenticated rule changes", out: [14, 86], flow: [38, 70] },
-  { title: "Stakeholder dashboards", text: "Karthik, Mr Anand, 14 families", out: [9, 50], flow: [13, 70] },
+  { title: "Stakeholder dashboards", text: "Karthik, Mr Anand, 14 families", out: [11, 50], flow: [13, 70] },
 ] as const;
 
 const STOPS = [0, 0.08, 0.38, 0.55, 0.85, 1];
@@ -24,7 +24,7 @@ function Module({ i, progress }: { i: number; progress: MotionValue<number> }) {
   const opacity = useTransform(progress, [0, 0.08, 0.2], [0, 0, 1]);
   return (
     <motion.li style={{ left, top, opacity }} className="absolute w-44 -translate-x-1/2 -translate-y-1/2 lg:w-52">
-      <div className="rounded-lg border border-line bg-white p-3 shadow-sm">
+      <div className="rounded-lg border border-line bg-card p-3 shadow-sm">
         <p className="text-xs font-bold text-teal">Step {i + 1}</p>
         <p className="text-sm font-semibold">{m.title}</p>
         <p className="mt-1 text-xs text-muted">{m.text}</p>
@@ -35,7 +35,7 @@ function Module({ i, progress }: { i: number; progress: MotionValue<number> }) {
 
 function Mockup() {
   return (
-    <div aria-hidden className="w-72 overflow-hidden rounded-xl border border-line bg-white shadow-xl lg:w-96">
+    <div aria-hidden className="w-72 overflow-hidden rounded-xl border border-line bg-card shadow-xl lg:w-96">
       <div className="bg-navy px-4 py-2 text-xs font-bold text-white">Operations dashboard (illustration)</div>
       <div className="grid grid-cols-3 gap-2 p-3">
         {["Equity", "Cash", "Positions"].map((l) => (
@@ -85,7 +85,7 @@ export default function ExplodedView() {
       <section aria-label="How the system works" className="mx-auto max-w-xl px-4 md:hidden motion-reduce:!block">
         <ol className="space-y-2 border-l-2 border-teal pl-4">
           {MODULES.map((m, i) => (
-            <li key={m.title} className="rounded-lg border border-line bg-white p-3">
+            <li key={m.title} className="rounded-lg border border-line bg-card p-3">
               <p className="text-sm font-semibold">{i + 1}. {m.title}</p>
               <p className="text-xs text-muted">{m.text}</p>
             </li>
