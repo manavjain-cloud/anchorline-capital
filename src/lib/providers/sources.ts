@@ -20,6 +20,9 @@ export function assertAllowedUrl(url: string): URL {
   return u;
 }
 
+/** Punctuation that press releases in filings commonly use. */
+const NAMED: Record<string, string> = { ndash: "–", mdash: "—", lsquo: "‘", rsquo: "’", ldquo: "“", rdquo: "”", middot: "·", bull: "•", hellip: "…" };
+
 export function decodeEntities(s: string): string {
   return s
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
@@ -29,6 +32,7 @@ export function decodeEntities(s: string): string {
     .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
     .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
     .replace(/&nbsp;/g, " ")
+    .replace(/&([a-z]+);/g, (all, n: string) => NAMED[n] ?? all)
     .replace(/&apos;/g, "'")
     .replace(/&amp;/g, "&");
 }
