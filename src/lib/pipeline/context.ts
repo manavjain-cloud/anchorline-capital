@@ -44,6 +44,6 @@ export async function createContext(source: Record<string, string | undefined> =
   ctx.broker = build("alpaca", () => alpacaBroker(env.ALPACA_API_KEY_ID, env.ALPACA_API_SECRET_KEY, env.ALPACA_TRADING_BASE_URL));
   ctx.analyst = build("gemini", () => geminiAnalyst(env.GEMINI_API_KEY, env.GEMINI_MODEL));
   ctx.news = build("news", () => publicNews(env.SEC_CONTACT_EMAIL));
-  ctx.mail = build("mail", () => gmail(env.GMAIL_ADDRESS, env.GMAIL_APP_PASSWORD));
+  ctx.mail = build("mail", () => gmail(env.GMAIL_ADDRESS, env.GMAIL_APP_PASSWORD, env.AUTHORIZED_RULE_CHANGE_FROM));
   return ctx;
 }

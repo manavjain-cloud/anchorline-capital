@@ -91,7 +91,7 @@ async function main() {
       }
       if (ctx.analyst) await probe("gemini call", async () => (await ctx.analyst!.generate("Reply with JSON.", "Return {\"ok\":true}", { type: "OBJECT", properties: { ok: { type: "BOOLEAN" } } })).text);
       if (ctx.news) await probe("public sources", async () => `${(await ctx.news!.list(ctx.news!.sources.map((s) => s.id))).length} items`);
-      if (ctx.mail) await probe("mailbox (read)", async () => `${(await ctx.mail!.fetchSince(new Date(Date.now() - 864e5))).length} message(s) in the last day`);
+      if (ctx.mail) await probe("mailbox (read)", async () => `${(await ctx.mail!.fetchSince(new Date(Date.now() - 864e5))).length} message(s) from the rule owner in the last day`);
     }
     for (const p of ctx.problems) console.log(`  [setup] ${p}`);
   } else if (command === "tick") {

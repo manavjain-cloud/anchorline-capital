@@ -4,8 +4,11 @@ import { simpleParser } from "mailparser";
 import nodemailer from "nodemailer";
 import type { InboundMail, Mail } from "./types";
 
-/** A dedicated Gmail mailbox: SMTP to send, IMAP to read, both with one app password. */
-export function gmail(address: string, appPassword: string): Mail {
+/**
+ * Gmail or Google Workspace: SMTP to send, IMAP to read, both with one app password.
+ * Only messages from `ruleOwner` are ever downloaded, so other mail in the box is never read or stored.
+ */
+export function gmail(address: string, appPassword: string, ruleOwner: string): Mail {
   if (!address || !appPassword) throw new Error("GMAIL_ADDRESS and GMAIL_APP_PASSWORD are required.");
   const auth = { user: address, pass: appPassword.replace(/\s+/g, "") };
   return {
@@ -38,7 +41,7 @@ export function gmail(address: string, appPassword: string): Mail {
             continue;
           }
           try {
-            const uids = (await client.search({ since }, { uid: true })) || [];
+            const uids = (await client.search({ since, from: ruleOwner }, { uid: true })) || [];
             for (const uid of uids.slice(-50)) {
               const msg = await client.fetchOne(String(uid), { source: true, internalDate: true }, { uid: true });
               if (!msg || !msg.source) continue;

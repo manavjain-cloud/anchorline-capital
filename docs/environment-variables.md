@@ -10,7 +10,7 @@ Put real values in `.env.local` (local) and in Vercel project settings (deployed
 | `ALPACA_API_KEY_ID`, `ALPACA_API_SECRET_KEY` | when not demo | **Paper** keys only |
 | `ALPACA_TRADING_BASE_URL`, `ALPACA_DATA_BASE_URL` | no | Fixed values; anything else stops the app |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | when not demo | `npm run preflight` lists the models. A comma-separated list is tried in order when a model is busy or over quota |
-| `GMAIL_ADDRESS`, `GMAIL_APP_PASSWORD` | when not demo | The system's own mailbox |
+| `GMAIL_ADDRESS`, `GMAIL_APP_PASSWORD` | when not demo | Preferably the system's own mailbox. Only messages from `AUTHORIZED_RULE_CHANGE_FROM` are downloaded; a Google Workspace address also works |
 | `SEC_CONTACT_EMAIL` | when not demo | Sent to the SEC in the User-Agent |
 | `CRON_SHARED_SECRET` | deployed | 32+ random characters; also a GitHub secret |
 | `APP_URL` | scheduler | Deployed address, as a GitHub secret |
