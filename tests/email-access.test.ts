@@ -3,7 +3,7 @@ import { createUser, login, secretMatches, userForToken } from "@/lib/auth/core"
 import { activeConfig } from "@/lib/domain/config";
 import { pollInbox } from "@/lib/pipeline/inbox";
 import { tick } from "@/lib/pipeline/tick";
-import { senderAuthenticated } from "@/lib/providers/mail";
+import { isFrom, senderAuthenticated } from "@/lib/providers/mail";
 import type { InboundMail } from "@/lib/providers/types";
 import { familyView } from "@/lib/views";
 import { all, harness, type Harness } from "./helpers";
@@ -141,5 +141,15 @@ describe("check 09: access control", () => {
     expect(secretMatches("x".repeat(40), "x".repeat(40))).toBe(true);
     expect(secretMatches("short", "short")).toBe(false);
     expect(secretMatches("", "")).toBe(false);
+  });
+});
+
+describe("mailbox filter", () => {
+  it("downloads only the exact rule owner, not look-alike addresses", () => {
+    const owner = "squad_1@pg27.mesaschool.co";
+    expect(isFrom([{ address: "Squad_1@PG27.mesaschool.co" }], owner)).toBe(true);
+    for (const address of ["squad_2@pg27.mesaschool.co", "squad_10@pg27.mesaschool.co", "squad_1@pg27.mesaschool.co.example.com"])
+      expect(isFrom([{ address }], owner)).toBe(false);
+    expect(isFrom([{ address: owner }, { address: "x@y.z" }], owner)).toBe(false);
   });
 });

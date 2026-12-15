@@ -41,7 +41,11 @@ export function gmail(address: string, appPassword: string, ruleOwner: string): 
             continue;
           }
           try {
-            const uids = (await client.search({ since, from: ruleOwner }, { uid: true })) || [];
+            // The server search matches loosely (squad_1@ also finds squad_2@), so compare the exact address
+            // from the envelope before downloading any message.
+            const found = (await client.search({ since, from: ruleOwner }, { uid: true })) || [];
+            const envelopes = found.length ? await client.fetchAll(found, { uid: true, envelope: true }, { uid: true }) : [];
+            const uids = envelopes.filter((e) => isFrom(e.envelope?.from, ruleOwner)).map((e) => e.uid);
             for (const uid of uids.slice(-50)) {
               const msg = await client.fetchOne(String(uid), { source: true, internalDate: true }, { uid: true });
               if (!msg || !msg.source) continue;
@@ -68,6 +72,11 @@ export function gmail(address: string, appPassword: string, ruleOwner: string): 
       return out;
     },
   };
+}
+
+/** Exactly one sender, and exactly this address. */
+export function isFrom(from: { address?: string }[] | undefined, address: string): boolean {
+  return from?.length === 1 && from[0].address?.toLowerCase() === address.toLowerCase();
 }
 
 /**
