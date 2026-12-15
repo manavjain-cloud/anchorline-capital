@@ -2,7 +2,7 @@
 
 Unattended US-equity paper trading from public filings, with deterministic committee limits, emailed rule changes, a daily report and role-based dashboards. Paper account only. Not investment advice.
 
-**Status:** built and tested against mock services. A Neon project (`anchorline-capital`, AWS us-east-1) holds the schema, but the app has not yet connected to it. Gemini has answered the app's prompts with made-up news; the Alpaca paper account has passed a read-only check (no order sent yet); no mailbox connected, and not deployed. See `docs/nine-check-evidence.md`.
+**Status:** built and tested against mock services. A Neon project (`anchorline-capital`, AWS us-east-1) holds the schema, and the app has connected to it. Gemini has answered the app's prompts with made-up news; the Alpaca paper account has passed a read-only check (no order sent yet); no mailbox connected, and not deployed. See `docs/nine-check-evidence.md`.
 
 ## Run the demo locally
 
