@@ -5,6 +5,10 @@ name: pilot-tick
 # The cron entry only restarts the chain if it ever breaks. Every tick is idempotent.
 # To stop it: disable this workflow in the Actions tab, then cancel the running run.
 on:
+  # Changing this file starts the chain: a 6-minute run first, so the handover can be checked.
+  push:
+    branches: [main]
+    paths: [".github/workflows/tick.yml"]
   schedule:
     - cron: "17 * 14-18 12 *"
   workflow_dispatch:
@@ -31,7 +35,7 @@ jobs:
     env:
       APP_URL: ${{ secrets.APP_URL }}
       CRON_SHARED_SECRET: ${{ secrets.CRON_SHARED_SECRET }}
-      MINUTES: ${{ inputs.minutes || '330' }}
+      MINUTES: ${{ inputs.minutes || (github.event_name == 'push' && '6') || '330' }}
     steps:
       - name: Call the tick endpoint every 5 minutes
         run: |
