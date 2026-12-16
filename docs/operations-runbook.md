@@ -38,3 +38,13 @@ Controls page: "Stop new buying" (sells still happen) or "Stop all orders". `npm
 | Runs missing | Start `pilot-tick` manually; it cannot duplicate orders |
 
 Do not reset the paper account without the owner's agreement.
+
+## How the scheduler runs (from 16 December 2026)
+
+GitHub dropped most timed runs on 15 December, so `pilot-tick` no longer depends on its timer. One run calls `/api/tick` every 5 minutes for about 5.5 hours and then starts the next run itself. An hourly timer restarts the chain if it breaks. It stops by itself at 03:00 UTC on 19 December 2026.
+
+- **Check it:** the Actions tab should always show one `pilot-tick` run in progress.
+- **Start it:** Actions, `pilot-tick`, Run workflow.
+- **Stop it:** Actions, `pilot-tick`, the "..." menu, Disable workflow, and then cancel the run in progress. Cancelling alone is not enough, because the hourly timer would restart it.
+- **Note:** stopping the scheduler also stops deadline sells. To stop buying only, use `npm run disarm`.
+
