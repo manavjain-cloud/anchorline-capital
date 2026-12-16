@@ -1,44 +1,68 @@
 name: pilot-tick
 
-# GitHub may delay or drop scheduled runs. Starts overlap on purpose, every tick is
-# idempotent, and the app records any gap during market hours. Times are UTC and fit
-# US Eastern Standard Time (December): the session is 14:30 to 21:00 UTC.
+# GitHub delays and drops scheduled runs for hours at a time, so its timer is not relied on.
+# One run calls the app every 5 minutes for about 5.5 hours, then starts the next run itself.
+# The cron entry only restarts the chain if it ever breaks. Every tick is idempotent.
+# To stop it: disable this workflow in the Actions tab, then cancel the running run.
 on:
   schedule:
-    - cron: "5,35 12-20 14-18 12 *" # report, news, trading and exits; each run ticks for 20 minutes
-    - cron: "*/20 21-23 14-18 12 *" # after the close: evening filings and the final report
-    - cron: "*/30 10-11 14-18 12 *" # early pre-market filings
-  workflow_dispatch: {}
+    - cron: "17 * 14-18 12 *"
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: "How long this run keeps ticking before it hands over (1 to 330)"
+        default: "330"
 
 concurrency:
   group: pilot-tick
   cancel-in-progress: false
 
-permissions: {}
+permissions:
+  actions: write
+
+env:
+  # After the last session's close and the final report.
+  STOP_AT: "2026-12-19T03:00:00Z"
 
 jobs:
   tick:
     runs-on: ubuntu-latest
-    timeout-minutes: 28
+    timeout-minutes: 355
     env:
       APP_URL: ${{ secrets.APP_URL }}
       CRON_SHARED_SECRET: ${{ secrets.CRON_SHARED_SECRET }}
-      SCHEDULE: ${{ github.event.schedule }}
+      MINUTES: ${{ inputs.minutes || '330' }}
     steps:
-      - name: Call the tick endpoint
+      - name: Call the tick endpoint every 5 minutes
         run: |
           if [ -z "$APP_URL" ] || [ -z "$CRON_SHARED_SECRET" ]; then
-            echo "::warning::APP_URL or CRON_SHARED_SECRET secret is not set; nothing was run."
+            echo "::error::APP_URL or CRON_SHARED_SECRET secret is not set; nothing was run."
+            exit 1
+          fi
+          if ! [[ "$MINUTES" =~ ^[0-9]+$ ]] || [ "$MINUTES" -gt 330 ]; then MINUTES=330; fi
+          stop=$(date -d "$STOP_AT" +%s)
+          end=$(( $(date +%s) + MINUTES * 60 ))
+          if [ "$end" -gt "$stop" ]; then end=$stop; fi
+          # A failed call is logged and the loop carries on; the app records its own problems.
+          while [ "$(date +%s)" -lt "$end" ]; do
+            started=$(date +%s)
+            code=$(curl -sS -o body.json -w '%{http_code}' -m 290 -X POST \
+              -H "Authorization: Bearer $CRON_SHARED_SECRET" "${APP_URL%/}/api/tick") || code=000
+            echo "$(date -u +%FT%TZ) tick: HTTP $code"
+            wait=$(( started + 300 - $(date +%s) ))
+            if [ "$wait" -gt 0 ]; then sleep "$wait"; fi
+          done
+
+      - name: Start the next run
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(date +%s)" -ge "$(date -d "$STOP_AT" +%s)" ]; then
+            echo "The pilot is over; not starting another run."
             exit 0
           fi
-          count=1
-          if [ "$SCHEDULE" = "5,35 12-20 14-18 12 *" ]; then count=5; fi
-          failed=0
-          for i in $(seq 1 "$count"); do
-            code=$(curl -sS -o body.json -w '%{http_code}' -m 310 -X POST \
-              -H "Authorization: Bearer $CRON_SHARED_SECRET" "${APP_URL%/}/api/tick" || echo 000)
-            echo "tick $i: HTTP $code"
-            if [ "$code" != "200" ]; then failed=1; fi
-            if [ "$i" -lt "$count" ]; then sleep 300; fi
-          done
-          exit $failed
+          # A short pause, so a run that fails at once cannot restart in a tight loop.
+          sleep 30
+          gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/tick.yml/dispatches" -f ref=main
+          echo "Next run requested."
